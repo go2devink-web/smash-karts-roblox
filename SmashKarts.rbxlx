@@ -69,7 +69,7 @@ GameConfig.Lobby = {
 -- numeric pass ID here and rebuild/re-publish.
 GameConfig.GamePasses = {
 	DoubleSpeed = {
-		Id = 2114249567,
+		Id = 0,
 		Name = "2x Speed",
 		Description = "Double top speed, forever.",
 		Price = 100,
