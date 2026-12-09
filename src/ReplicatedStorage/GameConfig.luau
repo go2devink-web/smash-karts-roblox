@@ -60,7 +60,7 @@ GameConfig.GamePasses = {
 		Price = 100,
 	},
 	GoldKart = {
-		Id = 0,
+		Id = 2114719713,
 		Name = "Gold Kart",
 		Description = "+50 max HP, gold body, +20% speed.",
 		Price = 250,
