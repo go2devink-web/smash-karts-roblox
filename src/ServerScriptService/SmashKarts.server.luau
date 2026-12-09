@@ -592,7 +592,6 @@ end
 local function isPassOwned(player, key)
 	local pass = PASSES[key]
 	if type(pass) ~= "table" then return false end
-	if pass.FreeForEveryone == true then return true end
 	if PASSES.TestUnlockInStudio == true and RunService:IsStudio() then
 		return true
 	end
@@ -602,11 +601,37 @@ local function isPassOwned(player, key)
 	return ok and owns == true
 end
 
+-- Roblox stores the real Robux price on the website. Cache it per pass ID so
+-- the shop can show "R$ 100" instead of a guess.
+local passPriceCache = {}
+local function getPassPrice(pass)
+	local passId = tonumber(pass.Id) or 0
+	if passId <= 0 then
+		return tonumber(pass.Price) or 0
+	end
+	local cached = passPriceCache[passId]
+	if cached ~= nil then
+		return cached
+	end
+	local ok, info = pcall(function()
+		return MarketplaceService:GetProductInfo(passId, Enum.InfoType.GamePass)
+	end)
+	local price = ok and tonumber(info and info.PriceInRobux) or tonumber(pass.Price) or 0
+	passPriceCache[passId] = price
+	return price
+end
+
 local function refreshPasses(player)
 	if not player or not player.Parent then return end
 	player:SetAttribute("PassDoubleSpeed", isPassOwned(player, "DoubleSpeed"))
 	player:SetAttribute("PassGoldKart", isPassOwned(player, "GoldKart"))
 	player:SetAttribute("PassExplosiveBullets", isPassOwned(player, "ExplosiveBullets"))
+
+	for key, pass in pairs(PASSES) do
+		if type(pass) == "table" then
+			player:SetAttribute("PassPrice_" .. key, getPassPrice(pass))
+		end
+	end
 end
 
 -- Applies 2x Speed / Gold Kart bonuses to a freshly spawned (or currently

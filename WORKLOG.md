@@ -61,3 +61,15 @@ and publishable to roblox.com.
 - Improved auto-capture tooling (DPI-aware full-window screenshots) and refreshed
   README/QUICKSTART/GAMEPASSES docs with screenshots.
 
+## 2026-12-09 — Paid game passes
+
+- Removed the free grant for Explosive Bullets. All three passes are now real
+  paid passes: 2x Speed (100 R$), Gold Kart (250 R$), Explosive Bullets (100 R$).
+- Shop shows live Robux prices fetched with `MarketplaceService:GetProductInfo`
+  (config `Price` is only a fallback), with `R$` labels on the BUY buttons.
+- `TestUnlockInStudio` is now `false` by default, so Studio shows the real BUY
+  prompts instead of unlocking everything.
+- Pass IDs still need to be created on the Creator Dashboard and pasted into
+  `GameConfig.luau`; BUY intentionally shows a setup hint while `Id = 0`.
+
+

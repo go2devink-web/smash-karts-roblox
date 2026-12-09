@@ -24,11 +24,10 @@ code at runtime — no external assets, no plugins, no DataStores.
 - **HUD** — health bar, live scoreboard, kill feed, respawn overlay, hit flash,
   crosshair, cooldown bar, controls hint, mobile FIRE button.
 - **Scoring** — per-player Kills/Deaths leaderstats, kill credit for players and bots.
-- **Game passes** - three optional upgrades: **2x Speed**, **Gold Kart**
-  (+50 HP, gold body, +20% speed) and **Explosive Bullets** (free for now:
-  splash-damage shots). A **SHOP** button in the top-right opens the GAME
-  PASSES panel. In Studio all passes are unlocked automatically for testing.
-  Setup: [docs/GAMEPASSES.md](docs/GAMEPASSES.md).
+- **Game passes** - three optional Robux upgrades: **2x Speed** (100 R$),
+  **Gold Kart** (250 R$, +50 HP and gold body) and **Explosive Bullets**
+  (100 R$, splash damage). A **SHOP** button in the top-right opens the GAME
+  PASSES panel with live prices. Setup: [docs/GAMEPASSES.md](docs/GAMEPASSES.md).
 
 ## Files
 

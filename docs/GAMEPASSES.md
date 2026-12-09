@@ -4,31 +4,41 @@ Game passes are optional Robux upgrades that a player buys once and keeps
 forever. This game has three, all defined in
 `src/ReplicatedStorage/GameConfig.luau`.
 
-| Pass | What it does | Price today |
+| Pass | What it does | Suggested price |
 | --- | --- | --- |
-| **2x Speed** (`DoubleSpeed`) | Doubles top speed. | Locked until you create it |
-| **Gold Kart** (`GoldKart`) | +50 max HP (150 instead of 100), gold body, +20% speed. | Locked until you create it |
-| **Explosive Bullets** (`ExplosiveBullets`) | Shots blast an 18-stud area for splash damage. | **Free for everyone right now** (`FreeForEveryone = true`) |
+| **2x Speed** (`DoubleSpeed`) | Doubles top speed. | 100 R$ |
+| **Gold Kart** (`GoldKart`) | +50 max HP (150 instead of 100), gold body, +20% speed. | 250 R$ |
+| **Explosive Bullets** (`ExplosiveBullets`) | Shots blast an 18-stud area for splash damage. | 100 R$ |
 
 Owning 2x Speed and Gold Kart together stacks to x2.4 speed and 150 HP.
+
+The actual price is set on the Roblox website when you create the pass. The
+`Price` numbers in the config are only a fallback shown in the shop before the
+live price is fetched.
 
 ## In the shop
 
 The **SHOP** button sits top-right, under the scoreboard. It opens a
-**GAME PASSES** panel with **BUY**, **OWNED** or **FREE** for each pass. After a
-real purchase the client asks the server to re-check ownership (the
+**GAME PASSES** panel with **R$ price**, **BUY** or **OWNED** for each pass.
+After a purchase the client asks the server to re-check ownership (the
 `RefreshPasses` RemoteEvent), so bonuses apply straight away.
 
-## Create the passes
+## Create the passes (required before BUY works)
 
 1. Go to <https://create.roblox.com> and sign in.
 2. Open **your experience** -> **Monetization** -> **Passes** -> **Create a Pass**.
-3. Fill in a name, description and icon, set a price in Robux, then create it.
-4. Open the new pass and copy its numeric **Pass ID** (a number, not the name).
+3. Create each one:
+
+   | Name | Price |
+   | --- | --- |
+   | `2x Speed` | 100 |
+   | `Gold Kart` | 250 |
+   | `Explosive Bullets` | 100 |
+
+4. Add a simple icon (any image works) and save.
+5. Open each pass and copy its numeric **Pass ID** (a number, not the name).
 
 Passes belong to one experience: a pass made in another game will not work here.
-Roblox sets the actual price on the website; the `Price` value in
-`GameConfig.luau` is only used for display.
 
 ## Plug the IDs in
 
@@ -36,51 +46,37 @@ Roblox sets the actual price on the website; the `Price` value in
 2. Paste each number into its pass:
 
    ```lua
-   DoubleSpeed = { Id = 123456789, Name = "2x Speed", ... },
-   GoldKart    = { Id = 987654321, Name = "Gold Kart", ... },
+   DoubleSpeed = { Id = 123456789, Name = "2x Speed", Price = 100, ... },
+   GoldKart    = { Id = 987654321, Name = "Gold Kart", Price = 250, ... },
+   ExplosiveBullets = { Id = 555555555, Name = "Explosive Bullets", Price = 100, ... },
    ```
 
-3. For Explosive Bullets, either leave it free
-   (`FreeForEveryone = true`) or turn that off, set its `Id`, and charge for it:
-
-   ```lua
-   ExplosiveBullets = {
-       Id = 555555555,
-       Name = "Explosive Bullets",
-       Price = 100,
-       FreeForEveryone = false,
-       SplashRadius = 18,
-       SplashDamage = 30,
-   },
-   ```
-
-4. Set `TestUnlockInStudio = false` when you want to test real purchases.
-5. Rebuild and re-publish:
+3. Keep `TestUnlockInStudio = false` for real purchases. Set it to `true` only
+   if you want free passes while testing in Studio.
+4. Rebuild and re-publish:
 
    ```powershell
    python tools/build_place.py
    ```
 
-An `Id = 0` means "not configured yet": the shop shows a setup hint instead of
-prompting a purchase. A pass with `FreeForEveryone = true` is granted to every
-player without any prompt.
+An `Id = 0` means "not created yet": the shop shows a setup hint instead of
+charging anyone.
 
 ## Testing
 
-- **In Studio** every pass is unlocked while `TestUnlockInStudio = true`: you
-  spawn in a yellow gold kart with 150 HP and x2.4 speed, and shots explode.
-- Roblox does **not** let you buy passes inside a Studio playtest. To test a
-  real purchase, publish the experience, open it on roblox.com, and buy it
-  there.
-- Set `TestUnlockInStudio = false`, rebuild and publish before testing the real
-  flow. Purchases stick to the player account, so they persist across servers
-  and rejoins.
+- **In Studio**, Roblox does **not** allow purchases. With
+  `TestUnlockInStudio = false` the shop shows the real prices, but clicking BUY
+  opens the normal prompt and cannot complete.
+- To test a real purchase: publish the experience, open it on roblox.com, and buy
+  the pass there. Purchases stick to the player account, so they persist across
+  servers and rejoins.
+- Prices are live: the server calls `MarketplaceService:GetProductInfo` and shows
+  the website price, not the config guess.
 
 ## Troubleshooting
 
-- **BUY does nothing / "no ID" hint** -> the pass `Id` is still `0`. Create the
-  pass on the website, paste the ID, and rebuild. You cannot buy a pass that
-  does not exist yet.
+- **BUY does nothing / "not created yet" hint** -> that pass still has
+  `Id = 0`. Create it on the website, paste the ID, and rebuild.
 - **Bought it but no bonus** -> rejoin the server, or click SHOP again to trigger
   the re-check. Confirm the pass ID matches this experience.
 - **Bonus in Studio, not live** -> `TestUnlockInStudio` is still `true` in the

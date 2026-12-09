@@ -57,24 +57,25 @@ GameConfig.GamePasses = {
 		Id = 0,
 		Name = "2x Speed",
 		Description = "Double top speed, forever.",
+		Price = 100,
 	},
 	GoldKart = {
 		Id = 0,
 		Name = "Gold Kart",
 		Description = "+50 max HP, gold body, +20% speed.",
+		Price = 250,
 	},
 	ExplosiveBullets = {
 		Id = 0,
 		Name = "Explosive Bullets",
-		Description = "Shots blast an 18-stud area. Free during launch!",
-		Price = 0,
-		FreeForEveryone = true, -- flip to false and set Id once the pass is created
+		Description = "Shots blast an 18-stud area for splash damage.",
+		Price = 100,
 		SplashRadius = 18,
 		SplashDamage = 30,
 	},
-	-- While testing in Roblox Studio, treat every pass as owned so you can try
-	-- them without spending Robux. Set false to test the real purchase flow.
-	TestUnlockInStudio = true,
+	-- While true, Studio treats every pass as owned so you can try them for
+	-- free. Set false (default) to test the real BUY prompts and prices.
+	TestUnlockInStudio = false,
 }
 
 GameConfig.Palette = {

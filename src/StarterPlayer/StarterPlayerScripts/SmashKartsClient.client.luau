@@ -734,13 +734,13 @@ for index, key in ipairs(SHOP_KEYS) do
 			Name = "Buy" .. key,
 			AnchorPoint = Vector2.new(1, 0),
 			Position = UDim2.new(1, -16, 0, rowY),
-			Size = UDim2.fromOffset(86, 28),
+			Size = UDim2.fromOffset(100, 28),
 			BackgroundColor3 = COLOR_NEON,
 			BackgroundTransparency = 0.05,
 			BorderSizePixel = 0,
 			Font = Enum.Font.GothamBlack,
 			Text = "BUY",
-			TextSize = 13,
+			TextSize = 12,
 			TextColor3 = Color3.fromRGB(8, 16, 24),
 			ZIndex = 38,
 		})
@@ -753,7 +753,7 @@ for index, key in ipairs(SHOP_KEYS) do
 			end
 			local passId = tonumber(pass.Id) or 0
 			if passId <= 0 then
-				hud.shopHint.Text = "This pass has no ID yet. See docs/GAMEPASSES.md to create it and paste its ID into GameConfig."
+				hud.shopHint.Text = "This pass is not created yet. Make it in Creator Dashboard -> Monetization -> Passes, then paste its ID into GameConfig."
 				return
 			end
 			MarketplaceService:PromptGamePassPurchase(player, passId)
@@ -765,16 +765,22 @@ local function updateShop()
 	local ownedCount = 0
 	for key, row in pairs(shopRows) do
 		local owned = player:GetAttribute("Pass" .. key) == true
-		local free = row.pass.FreeForEveryone == true
+		local price = tonumber(player:GetAttribute("PassPrice_" .. key)) or tonumber(row.pass.Price) or 0
 		if owned then ownedCount += 1 end
-		row.button.Text = owned and (free and "FREE" or "OWNED") or "BUY"
+		if owned then
+			row.button.Text = "OWNED"
+		elseif price > 0 then
+			row.button.Text = "R$ " .. math.floor(price)
+		else
+			row.button.Text = "BUY"
+		end
 		row.button.BackgroundColor3 = owned and Color3.fromRGB(86, 220, 140) or COLOR_NEON
 		row.button.TextColor3 = owned and Color3.fromRGB(10, 32, 18) or Color3.fromRGB(8, 16, 24)
 	end
 
 	local anyConfigured = false
 	for _, row in pairs(shopRows) do
-		if (tonumber(row.pass.Id) or 0) > 0 or row.pass.FreeForEveryone == true then
+		if (tonumber(row.pass.Id) or 0) > 0 then
 			anyConfigured = true
 		end
 	end
@@ -785,7 +791,7 @@ local function updateShop()
 	if rowCount > 0 and ownedCount >= rowCount then
 		hud.shopHint.Text = "All game passes unlocked. Go win the arena!"
 	elseif not anyConfigured then
-		hud.shopHint.Text = "Demo mode: pass IDs are not set. Studio unlocks them for testing; see docs/GAMEPASSES.md."
+		hud.shopHint.Text = "Pass IDs are not set yet. Create them on the Creator Dashboard and paste the IDs into GameConfig (docs/GAMEPASSES.md)."
 	else
 		hud.shopHint.Text = "Game passes support the game and apply instantly after purchase."
 	end
@@ -807,6 +813,7 @@ end)
 
 for _, key in ipairs(SHOP_KEYS) do
 	player:GetAttributeChangedSignal("Pass" .. key):Connect(updateShop)
+	player:GetAttributeChangedSignal("PassPrice_" .. key):Connect(updateShop)
 end
 
 updateShop()
