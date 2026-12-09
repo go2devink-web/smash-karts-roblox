@@ -35,7 +35,7 @@ Solo Test mode runs one simulated client and one server, which is enough to chec
 - In older Studio builds, use **Test → Start Server**, then **Test → Start Player** once per additional player.
 - Click **End Session** (or stop each window) when finished.
 
-The place is fully self-contained: no external assets, plugins, HTTP services, or API keys are needed to play it locally.
+The place is fully self-contained: no external assets, plugins, or API keys are needed to play it locally.
 
 ## 3. Publish from Studio (first time)
 
@@ -65,7 +65,7 @@ Publishing uploads the file; **releasing** makes it playable by other accounts.
    - Disable **Friends** to allow anyone on Roblox (subject to age/region rules).
 5. Click **Save Changes**.
 
-Roblox's 2025–2026 release rules also require the publishing account to be in good standing and at least 2 days old, and to pass an age check (facial age estimation or government ID) to release to ages 16+. Releasing to all ages / Roblox Kids & Select has additional requirements (2FA, a subscription or fee, a full questionnaire, and review). Follow the prompts Studio shows; if you do not meet them, the experience stays limited.
+Roblox's 2025–2026 release rules also require the publishing account to be in good standing and at least 2 days old, and to pass an age check (facial age estimation or government ID) to release to ages 16+. Releasing to all ages / Roblox Kids & Select has additional requirements (2FA, a subscription or fee, a full questionnaire, and review). Follow the prompts Studio shows; Roblox keeps the experience limited to the audiences your account qualifies for.
 
 **Early testers instead of a public release:** **File → Invite early testers** lets you invite up to 10 friends to preview without a full public release. This is often the quickest way to test multiplayer with a friend.
 
@@ -139,7 +139,7 @@ Content-Type: application/octet-stream
 <body: raw bytes of the .rbxl/.rbxlx file>
 ```
 
-The legacy endpoint documents a **10 MB** body limit (Studio allows places up to 100 MB). SmashKarts is far below that. If the file grows, publish from Studio.
+The legacy endpoint documents a **10 MB** body limit (Studio allows places up to 100 MB). A small arena place is normally far below that; if this file grows past 10 MB, publish from Studio.
 
 ## 6. Troubleshooting
 
