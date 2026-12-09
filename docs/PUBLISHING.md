@@ -91,7 +91,7 @@ You do **not** need to create a new experience for each update.
 
 ## 5. Optional: publish from the command line (Open Cloud)
 
-> **Which API?** Roblox's current official guide (checked December 2026) documents the **Assets API**: `PATCH https://apis.roblox.com/assets/v1/assets/{placeId}` with multipart form data, then polling `GET /assets/v1/operations/{operationId}`. Our script uses the older **Place versions** endpoint because it returns the version number synchronously and is simpler for one file. That endpoint is still listed in the API reference (marked **Beta**) and still responded in testing in December 2026. If it ever stops working, publish from Studio or switch to the Assets API.
+> **Which API?** Roblox's current official guide (checked December 2026) documents the **Assets API**: `PATCH https://apis.roblox.com/assets/v1/assets/{placeId}` with multipart form data, then polling `GET /assets/v1/operations/{operationId}`. Our script uses the older **Place versions** endpoint because it returns the version number synchronously and is simpler for one file. That endpoint is still listed in the API reference (marked **Beta**), and it was reachable in December 2026 testing (it returned `401` for a deliberately invalid key). If it ever stops working, publish from Studio or switch to the Assets API.
 
 ### 5.1 Prerequisites
 

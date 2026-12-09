@@ -100,8 +100,8 @@ if ($file.Length -eq 0) {
     Stop-WithError "Place file is empty: $resolvedPath"
 }
 if ($file.Length -gt 10MB) {
-    Write-Warning ("This file is {0:N2} MB. The legacy versions endpoint documents a 10 MB " +
-        "limit (Studio allows 100 MB). If the upload fails with 413, publish from Studio.") -f ($file.Length / 1MB)
+    Write-Warning (("This file is {0:N2} MB. The legacy versions endpoint documents a 10 MB " +
+        "limit (Studio allows 100 MB). If the upload fails with 413, publish from Studio.") -f ($file.Length / 1MB))
 }
 
 # Windows PowerShell 5.1 may default to older TLS; Roblox requires TLS 1.2+.
