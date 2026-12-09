@@ -191,9 +191,14 @@ catch {
 }
 
 # The endpoint returns text/plain containing {"versionNumber":N}.
+$content = $response.Content
+if ($content -is [byte[]]) {
+    $content = [System.Text.Encoding]::UTF8.GetString($content)
+}
+
 $versionNumber = $null
 try {
-    $parsed = $response.Content | ConvertFrom-Json
+    $parsed = $content | ConvertFrom-Json
     if ($parsed.PSObject.Properties.Name -contains 'versionNumber') {
         $versionNumber = $parsed.versionNumber
     }
@@ -203,14 +208,14 @@ catch {
 }
 
 if ($null -eq $versionNumber) {
-    $raw = "$($response.Content)".Trim()
+    $raw = "$content".Trim()
     if ($raw -match '^\d+$') {
         $versionNumber = $raw
     }
 }
 
 if ($null -eq $versionNumber) {
-    Stop-WithError "Roblox returned HTTP $($response.StatusCode), but the response did not contain a versionNumber. Response: $($response.Content)"
+    Stop-WithError "Roblox returned HTTP $($response.StatusCode), but the response did not contain a versionNumber. Response: $content"
 }
 
 Write-Host ''
