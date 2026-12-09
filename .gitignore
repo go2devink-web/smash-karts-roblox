@@ -1,0 +1,28 @@
+# OS junk
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Secrets / local config
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+secrets.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editors
+.vscode/
+.idea/
+
+# Build scratch
+*.rbxl.lock
+*.rbxlx.lock
+*.rbxl.bak
+*.rbxlx.bak
