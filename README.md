@@ -8,17 +8,27 @@ code at runtime — no external assets, no plugins, no DataStores.
 
 ## What's in the box
 
-- **Arcade kart driving** — WASD throttle/steer via `VehicleSeat`, smooth 62 studs/s
-  top speed, snappy turning, client-owned physics for low input latency.
-- **Arena** — 360×360 neon arena with walls, cover blocks, corner towers and a
-  glowing centre ring, plus 8 spawn points.
+- **Arcade kart driving** — WASD/arrows throttle and steer via `VehicleSeat`,
+  speed-sensitive turning, a little drift, client-owned physics for low latency.
+- **Arena** — 360×360 neon-sunset arena with tiled floor, glowing lanes, a central
+  reactor, cover lanes, corner towers and a branded wall sign.
 - **Combat** — hold Space / left click to fire plasma bolts. 100 HP, 25 damage per
-  hit, 0.42 s cooldown, server-authoritative hit detection and cooldowns.
+  hit, 0.42 s cooldown, server-authoritative hit detection, wall collision.
+- **Spawn protection** — 4 second shield after every spawn, with a HUD countdown.
 - **Bots** — 3 AI karts (Rusty, Nitro, Bolt) that chase, circle-strafe, lead their
   shots and respawn automatically. Great for solo play.
+- **Lobby** — die and you respawn in a floating neon lobby; press
+  **ENTER THE ARENA** to jump back in.
+- **Multiplayer** — server-authoritative free-for-all for any player count; every
+  player gets their own kart, health, score, spawn point, lobby slot and name tag.
 - **HUD** — health bar, live scoreboard, kill feed, respawn overlay, hit flash,
   crosshair, cooldown bar, controls hint, mobile FIRE button.
 - **Scoring** — per-player Kills/Deaths leaderstats, kill credit for players and bots.
+- **Game passes** - three optional upgrades: **2x Speed**, **Gold Kart**
+  (+50 HP, gold body, +20% speed) and **Explosive Bullets** (free for now:
+  splash-damage shots). A **SHOP** button in the top-right opens the GAME
+  PASSES panel. In Studio all passes are unlocked automatically for testing.
+  Setup: [docs/GAMEPASSES.md](docs/GAMEPASSES.md).
 
 ## Files
 
@@ -35,6 +45,10 @@ tools/build_place.py                 <- rebuilds SmashKarts.rbxlx from src/
 tools/check_syntax.ps1               <- Luau syntax check for all sources
 tools/publish_opencloud.ps1          <- optional CLI publish helper
 docs/SPEC.md                         <- architecture / interfaces
+docs/GAMEPASSES.md                   <- create, price and wire up the three game passes
+docs/QUICKSTART.md                   <- one-page "play it now" guide
+docs/screenshots/gameplay.png        <- in-arena screenshot
+docs/screenshots/lobby.png           <- lobby screenshot
 docs/PUBLISHING.md                   <- step-by-step local play + publishing guide
 ```
 
@@ -42,13 +56,31 @@ docs/PUBLISHING.md                   <- step-by-step local play + publishing gui
 
 1. Install **Roblox Studio**: https://www.roblox.com/download/studio
 2. Open `SmashKarts.rbxlx` (double-click it, or Studio → **File → Open from File**).
-3. Press **Play** (F5). You spawn in a kart with 3 bots. Drive with **WASD**,
-   shoot with **Space** or **left click**.
-4. For multiplayer testing in Studio: **Test → Start Server** (or the Clients/
-   Server buttons in the Test tab), then start 2–3 players.
+3. Press **Play** (F5). You spawn in a kart with 3 bots. Drive with **WASD**
+   (or the arrow keys), shoot with **Space** or **left click**. When you die you
+   land in the lobby - press **ENTER THE ARENA** to get back in.
+4. For multiplayer testing in Studio: **Test → Server & Clients**, set 2 clients,
+   press Play. On roblox.com the same place supports any number of players.
 
 The full walkthrough, including publishing to roblox.com, is in
 [docs/PUBLISHING.md](docs/PUBLISHING.md).
+
+![Smash Karts gameplay](docs/screenshots/gameplay.png)
+
+![Smash Karts lobby](docs/screenshots/lobby.png)
+
+## Multiplayer
+
+The server owns every kart, projectile and score, so the same place works for one
+player or a full lobby.
+
+- **Test locally:** Studio → **Test → Server & Clients**, choose 2+ clients, Play.
+  Each client gets its own kart and camera; kills and deaths update live for both.
+- **Online:** publish once (see [docs/PUBLISHING.md](docs/PUBLISHING.md)), set the
+  experience public, then share the game link. Friends join the same server and
+  play free-for-all with the bots.
+- **Lobby:** dead players wait in the floating lobby (separate spots per player)
+  and rejoin with the **ENTER THE ARENA** button.
 
 ## Rebuild the place file
 

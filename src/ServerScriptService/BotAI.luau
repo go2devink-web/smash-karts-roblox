@@ -12,7 +12,7 @@ BotAI.__index = BotAI
 local PROJECTILE_SPEED = GameConfig.Combat.ProjectileSpeed
 local DEFAULT_ARENA_HALF = GameConfig.Arena.FloorSize * 0.5
 
-local FIRE_COOLDOWN = 0.55
+local FIRE_COOLDOWN = 0.8
 local FIRE_ANGLE = 0.35
 local ORBIT_ANGLE = 1.6
 local STUCK_SPEED = 5
@@ -23,12 +23,12 @@ local BOUNDS_MARGIN = 12
 local AIM_Y_MIN = -0.15
 local AIM_Y_MAX = 0.3
 
--- Signed horizontal angle from `fromDir` to `toDir`, positive = turn left (toward -X
--- when facing -Z), matching a positive steer feeding KartFactory.update's yaw.
+-- Signed horizontal angle from `fromDir` to `toDir`, positive = turn right
+-- (matching VehicleSeat.Steer / KartFactory.update).
 local function signedAngle(fromDir, toDir)
 	local crossY = fromDir.Z * toDir.X - fromDir.X * toDir.Z
 	local dot = fromDir.X * toDir.X + fromDir.Z * toDir.Z
-	return math.atan2(crossY, dot)
+	return -math.atan2(crossY, dot)
 end
 
 function BotAI.new(kart, ctx)
@@ -133,7 +133,15 @@ function BotAI:aimDirection(pos, targetPos, dist, targetChassis)
 		return Vector3.new(0, y, -math.sqrt(math.max(0, 1 - y * y)))
 	end
 	local scale = math.sqrt(math.max(0, 1 - y * y)) / horizontal
-	return Vector3.new(ux * scale, y, uz * scale)
+	-- Small aim spread so bots miss sometimes instead of deleting a player.
+	local spread = (math.random() * 2 - 1) * 0.045
+	local cosSpread, sinSpread = math.cos(spread), math.sin(spread)
+	local dxUnit, dzUnit = ux * scale, uz * scale
+	return Vector3.new(
+		dxUnit * cosSpread - dzUnit * sinSpread,
+		y,
+		dxUnit * sinSpread + dzUnit * cosSpread
+	)
 end
 
 function BotAI:update(dt, now)
@@ -273,7 +281,10 @@ function BotAI:update(dt, now)
 		local throttle
 
 		if dist < orbitStart then
-			-- Circle-strafe: steer at a point offset perpendicular to the target.
+			-- Circle-strafe: bias steering toward a point offset perpendicular to the
+			-- target. The bias fades out when the target is far off-axis, otherwise the
+			-- bot can settle into a max-rate circle with the target stuck at its side
+			-- and never line up a shot.
 			local perpX = -toZ * self.orbitSign
 			local perpZ = toX * self.orbitSign
 			local aimX = tpos.X + perpX * dist * self.orbitBias
@@ -281,15 +292,16 @@ function BotAI:update(dt, now)
 			local adx = aimX - pos.X
 			local adz = aimZ - pos.Z
 			local am = math.sqrt(adx * adx + adz * adz)
+			local orbitAngle = targetAngle
 			if am > 1e-4 then
-				steerAngle = signedAngle(heading, Vector3.new(adx / am, 0, adz / am))
-			else
-				steerAngle = targetAngle
+				orbitAngle = signedAngle(heading, Vector3.new(adx / am, 0, adz / am))
 			end
-			throttle = 0.75
-			if dist < 10 then
-				throttle = 0.55
-			end
+			local biasWeight = math.clamp(1 - math.abs(targetAngle) / 0.6, 0.1, 1)
+			steerAngle = targetAngle + (orbitAngle - targetAngle) * biasWeight
+			-- Hold range: at point-blank the kart cannot turn tightly enough at speed
+			-- to keep the target ahead, so ease off (and reverse if very close) to
+			-- re-align and fire instead of spiralling with the target at its side.
+			throttle = math.clamp((dist - 8) * 0.35, -0.6, 0.75)
 		else
 			steerAngle = targetAngle
 			throttle = 1

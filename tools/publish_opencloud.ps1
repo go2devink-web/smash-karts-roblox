@@ -15,8 +15,8 @@
     user account, not a group. Never commit an API key to source control.
 
 .PARAMETER ApiKey
-    Open Cloud API key. Prefer passing $env:ROBLOX_API_KEY instead of pasting it
-    directly into your shell history.
+    Open Cloud API key. Optional: defaults to $env:ROBLOX_API_KEY. Setting the
+    environment variable keeps the key out of your command history.
 
 .PARAMETER UniverseId
     Universe ID (experience ID) that owns the place.
@@ -34,11 +34,11 @@
 
 .EXAMPLE
     PS> $env:ROBLOX_API_KEY = "paste-your-key-here"
-    PS> .\tools\publish_opencloud.ps1 -ApiKey $env:ROBLOX_API_KEY `
+    PS> .\tools\publish_opencloud.ps1 `
             -UniverseId 1234567890 -PlaceId 9876543210
 
 .EXAMPLE
-    PS> .\tools\publish_opencloud.ps1 -ApiKey $env:ROBLOX_API_KEY `
+    PS> .\tools\publish_opencloud.ps1 `
             -UniverseId 1234567890 -PlaceId 9876543210 `
             -FilePath .\SmashKarts.rbxlx -VersionType Saved
 
@@ -48,9 +48,7 @@
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory = $true)]
-    [ValidateNotNullOrEmpty()]
-    [string]$ApiKey,
+    [string]$ApiKey = $env:ROBLOX_API_KEY,
 
     [Parameter(Mandatory = $true)]
     [long]$UniverseId,
@@ -72,6 +70,13 @@ function Stop-WithError {
     Write-Host ''
     Write-Host "ERROR: $Message" -ForegroundColor Red
     exit 1
+}
+
+# Validate the API key before doing any work. Optional parameter + env var keeps it out of history.
+if ([string]::IsNullOrWhiteSpace($ApiKey)) {
+    Stop-WithError ("No API key. Set the environment variable first (current terminal only):`n" +
+        "  `$env:ROBLOX_API_KEY = 'paste-your-key-here'`n" +
+        "or pass -ApiKey. See docs/PUBLISHING.md section 5.2.")
 }
 
 # Validate IDs before doing any work.
@@ -99,9 +104,10 @@ $file = Get-Item -LiteralPath $resolvedPath
 if ($file.Length -eq 0) {
     Stop-WithError "Place file is empty: $resolvedPath"
 }
-if ($file.Length -gt 10MB) {
-    Write-Warning (("This file is {0:N2} MB. The legacy versions endpoint documents a 10 MB " +
-        "limit (Studio allows 100 MB). If the upload fails with 413, publish from Studio.") -f ($file.Length / 1MB))
+if ($file.Length -gt 10485760) {   # 10 MiB
+    Write-Warning (("This file is {0:N2} MB. The Beta place-versions endpoint documents a 10 MiB " +
+        "(10,485,760-byte) limit (Studio allows 100 MB). This size warning is not a documented 413 " +
+        "response; if the upload fails, publish from Studio.") -f ($file.Length / 1MB))
 }
 
 # Windows PowerShell 5.1 may default to older TLS; Roblox requires TLS 1.2+.
@@ -174,7 +180,7 @@ catch {
         403 { 'Forbidden: this account/key may not publish this place (ownership, group role, moderation, or an IP allowlist on the key).' }
         404 { 'Not found: UniverseId or PlaceId is wrong, or the experience does not exist yet. Publish once in Studio first.' }
         409 { 'Conflict: the place is not part of that universe, or Roblox rejected the publish (for example, a public publish limit). Verify both IDs; otherwise publish from Studio.' }
-        413 { 'Payload too large: this endpoint documents a 10 MB limit. Publish from Studio (100 MB limit) or use the Assets API.' }
+        413 { 'Payload too large: this Beta endpoint documents a 10 MiB (10,485,760-byte) limit, though 413 is not one of its documented responses. Publish from Studio (100 MB limit) or use the Assets API.' }
         429 { 'Rate limited: wait a minute and retry.' }
         default { "Request failed$(if ($statusCode) { " with HTTP $statusCode" })." }
     }
@@ -219,6 +225,12 @@ if ($null -eq $versionNumber) {
 }
 
 Write-Host ''
-Write-Host "Success: place $PlaceId was published as version $versionNumber." -ForegroundColor Green
-Write-Host "Game page: https://www.roblox.com/games/$PlaceId"
+if ($VersionType -eq 'Saved') {
+    Write-Host "Success: place $PlaceId was saved (not published) as version $versionNumber." -ForegroundColor Green
+}
+else {
+    Write-Host "Success: place $PlaceId was published as version $versionNumber." -ForegroundColor Green
+}
+Write-Host "Game page (start place): https://www.roblox.com/games/$PlaceId"
+Write-Host 'Reminder: Open Cloud only uploads a place version. Releasing, audience, and content ratings are done in Studio.'
 exit 0

@@ -14,10 +14,13 @@ GameConfig.Arena = {
 GameConfig.Kart = {
 	MaxSpeed = 62,
 	ReverseSpeed = 28,
-	TurnRate = 2.4,
+	TurnRate = 3.0,
+	MaxTurnRate = 5.2,
+	TurnRadius = 26,
+	Grip = 9,
 	MaxForce = 260000,
 	MaxTorque = 520000,
-	TurnResponsiveness = 18,
+	TurnResponsiveness = 30,
 	SpawnHeight = 2.2,
 }
 
@@ -30,6 +33,7 @@ GameConfig.Combat = {
 	ProjectileRadius = 3.4,
 	ProjectileSize = 1.7,
 	HitRadius = 4.2,
+	SpawnProtection = 4,
 }
 
 GameConfig.Match = {
@@ -38,6 +42,39 @@ GameConfig.Match = {
 	BotRespawnTime = 3,
 	MaxKills = 25,
 	BotNames = { "Rusty", "Nitro", "Bolt", "Crank", "Turbo" },
+}
+
+GameConfig.Lobby = {
+	Height = 110,
+	Size = 84,
+}
+
+-- Optional Robux game passes. Leave Id at 0 to disable a pass until you have
+-- created it in the Creator Dashboard (see docs/GAMEPASSES.md), then paste the
+-- numeric pass ID here and rebuild/re-publish.
+GameConfig.GamePasses = {
+	DoubleSpeed = {
+		Id = 0,
+		Name = "2x Speed",
+		Description = "Double top speed, forever.",
+	},
+	GoldKart = {
+		Id = 0,
+		Name = "Gold Kart",
+		Description = "+50 max HP, gold body, +20% speed.",
+	},
+	ExplosiveBullets = {
+		Id = 0,
+		Name = "Explosive Bullets",
+		Description = "Shots blast an 18-stud area. Free during launch!",
+		Price = 0,
+		FreeForEveryone = true, -- flip to false and set Id once the pass is created
+		SplashRadius = 18,
+		SplashDamage = 30,
+	},
+	-- While testing in Roblox Studio, treat every pass as owned so you can try
+	-- them without spending Robux. Set false to test the real purchase flow.
+	TestUnlockInStudio = true,
 }
 
 GameConfig.Palette = {
@@ -49,6 +86,7 @@ GameConfig.Palette = {
 	CoverAlt = Color3.fromRGB(255, 196, 74),
 	Neon = Color3.fromRGB(0, 234, 255),
 	NeonPink = Color3.fromRGB(255, 62, 168),
+	Gold = Color3.fromRGB(255, 196, 40),
 	KartColors = {
 		Color3.fromRGB(255, 92, 92),
 		Color3.fromRGB(84, 190, 255),

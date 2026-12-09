@@ -1,7 +1,6 @@
 # WORKLOG
 
-## 2026-12-09 — Build day
-
+## 2026-12-09 - Build day
 **Goal:** make a Smash-Karts-style Roblox game, playable locally in Roblox Studio,
 and publishable to roblox.com.
 
@@ -24,3 +23,41 @@ and publishable to roblox.com.
 **Next**
 - Play-test in Studio, tune speed/damage in `GameConfig.luau`.
 - Optional: add rounds, power-ups, sound.
+
+## 2026-12-09 — Game passes + shop
+
+- Added two optional game passes in `GameConfig.luau`: **2x Speed**
+  (`DoubleSpeed`) and **Gold Kart** (+50 HP, gold body, +20% speed).
+  `Id = 0` means "not configured"; `TestUnlockInStudio = true` unlocks both in
+  Studio for testing.
+- Added a **SHOP** button (top-right) with a GAME PASSES panel (BUY/OWNED).
+  After purchase the client fires `RefreshPasses`; the server re-checks
+  ownership and applies bonuses instantly to the spawned kart's
+  `SpeedMultiplier`/`MaxHealth` attributes.
+- Wrote `docs/GAMEPASSES.md` (create → copy Pass ID → config → rebuild →
+  publish → test/troubleshoot) and linked it from the README.
+- Corrected the publish guide details (Studio Test modes, re-publish after a
+  rebuild, passes belong to one experience).
+
+**Next**
+- Create the real passes in the Creator Dashboard and paste the IDs in.
+- Play-test the purchase flow with `TestUnlockInStudio = false`.
+
+## 2026-12-09 — Arena v2, lobby, multiplayer polish
+
+- Rebuilt the arena: sunset lighting + atmosphere/bloom, four-tone tiled floor,
+  neon ring/spokes, central reactor, new cover lanes, corner towers, wall pylons
+  and a "SMASH KARTS" wall sign. Lobby is a floating neon room above the arena.
+- Steering: speed-sensitive turn rate (3.0–5.2 rad/s), higher alignment
+  responsiveness and a light drift model, so left/right stay responsive at
+  2×/Gold Kart speeds. Fixed the inverted steer sign.
+- Death flow: players now respawn in the lobby with normal walking controls and a
+  big **ENTER THE ARENA** button; separate lobby spots per player.
+- Added a 4-second spawn shield with a HUD countdown and `shielded` feedback.
+- Added **Explosive Bullets** (splash damage) — free for everyone for now via
+  `FreeForEveryone = true`.
+- Multiplayer: farthest-from-others spawn selection, per-player lobby slots and
+  floating name tags over every kart; docs explain Studio Server & Clients.
+- Improved auto-capture tooling (DPI-aware full-window screenshots) and refreshed
+  README/QUICKSTART/GAMEPASSES docs with screenshots.
+

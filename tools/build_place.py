@@ -63,17 +63,19 @@ class Builder:
         self.next_ref += 1
         return f"RBX{self.next_ref}"
 
-    def open_item(self, cls: str, name: str) -> None:
+    def open_item(self, cls: str, name: str, source: str | None = None) -> None:
         self.lines.append(f'\t<Item class="{cls}" referent="{self._ref()}">')
         self.lines.append("\t\t<Properties>")
         self.lines.append(f'\t\t\t<string name="Name">{xml_escape(name)}</string>')
+        if source is not None:
+            self.lines.append('\t\t\t<ProtectedString name="Source">' + cdata(source) + "</ProtectedString>")
+        self.lines.append("\t\t</Properties>")
 
     def close_item(self) -> None:
         self.lines.append("\t</Item>")
 
     def add_script(self, cls: str, name: str, source: str) -> None:
-        self.open_item(cls, name)
-        self.lines.append('\t\t\t<ProtectedString name="Source">' + cdata(source) + "</ProtectedString>")
+        self.open_item(cls, name, source)
         self.close_item()
 
 

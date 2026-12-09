@@ -22,7 +22,7 @@ Studio is free. Every Roblox game runs on the current engine, so keeping Studio 
 ## 2. Open and play locally
 
 1. In Studio: **File → Open from File…**
-2. Select `SmashKarts.rbxlx` from this project folder. (Do not use **File → Open** — that opens Roblox cloud places.)
+2. Select `SmashKarts.rbxlx` from this project folder. (Shortcut: **Ctrl+O**. "Open from File" is the command that opens local places.)
 3. Wait for the place to load. Check the **Output** window (View → Output) for red errors.
 4. Press **F5**, or click the **Play/Test** button in the toolbar. Current Studio labels the default mode **Test**; older versions call it **Play**. You spawn as a player and the client/server simulation starts.
 5. Press **Shift+F5** or **Stop** to end the test.
@@ -32,22 +32,22 @@ Studio is free. Every Roblox game runs on the current engine, so keeping Studio 
 Solo Test mode runs one simulated client and one server, which is enough to check driving and shooting, but not two karts at once.
 
 - In current Studio, open the testing-mode dropdown next to the Play button and choose **Server & Clients**, set **2** (up to 8) clients, then press **Play** or **F7**.
-- In older Studio builds, use **Test → Start Server**, then **Test → Start Player** once per additional player.
+- If the testing-mode dropdown is missing, update Studio.
 - Click **End Session** (or stop each window) when finished.
 
 The place is fully self-contained: no external assets, plugins, or API keys are needed to play it locally.
 
 ## 3. Publish from Studio (first time)
 
-1. Sign in to Studio, then choose **File → Publish As…**. Some Studio versions label this **Publish to Roblox As…**.
-   - **Publish** overwrites the place you currently have open.
-   - **Publish As** lets you create a new experience or choose an existing one.
+1. Sign in to Studio, then choose **File → Publish**. The first publish opens the **Game details** window and creates the experience when you save.
+   - **Publish** publishes the file you have open: the first time it creates a new experience; later it updates the same place.
+   - **Publish As** (some versions say **Publish to Roblox As…**) publishes *this file* into an **existing** experience or place that you choose. Use it to overwrite a place you already have instead of creating a new experience.
 2. In the **Game details** window:
    - Name: e.g. `SmashKarts Arena`
    - Description: summarize the game in the first sentence, e.g. "Drive a kart, grab weapons, and blast friends in a fast arena battle."
    - Genre and optional Subgenre: choose the closest fit (usually **Racing** or **Action**).
    - Icon/thumbnail: optional; you can add them later on the Creator Dashboard.
-3. Click **Save/Create**. Roblox uploads the place and creates:
+3. Click **Save**. Roblox uploads the place and creates:
    - a **Universe ID** for the experience,
    - a **Place ID** for the start place.
 
@@ -58,26 +58,35 @@ The place is fully self-contained: no external assets, plugins, or API keys are 
 Publishing uploads the file; **releasing** makes it playable by other accounts.
 
 1. In Studio choose **File → Publish** again, then **Continue** when the release prompt appears.
-2. Complete the **Content Ratings Questionnaire**. Answer the age-restricted-content question accurately; answer the full questionnaire if prompted. Inaccurate answers can lead to moderation.
+2. Answer the **Content ratings** question about age-restricted content.
+   - Answering **No** gives the rating **Content May Vary**, and the experience can only be released to age-checked 16+ users.
+   - Answering **Yes** opens the full questionnaire.
+   - You can change these answers later in Creator Dashboard → your experience → **Publish settings → Content ratings**.
+   Inaccurate answers can lead to moderation.
 3. On the Creator Dashboard (<https://create.roblox.com/dashboard/creations>), open the experience and go to **Publish settings → Manage Audience → Manage access**.
 4. Under the **Public** tab:
    - Leave **Friends** enabled to allow only your friends.
    - Disable **Friends** to allow anyone on Roblox (subject to age/region rules).
 5. Click **Save Changes**.
 
-Roblox's 2025–2026 release rules also require the publishing account to be in good standing and at least 2 days old, and to pass an age check (facial age estimation or government ID) to release to ages 16+. Releasing to all ages / Roblox Kids & Select has additional requirements (2FA, a subscription or fee, a full questionnaire, and review). Follow the prompts Studio shows; Roblox keeps the experience limited to the audiences your account qualifies for.
+Roblox's 2025–2026 release rules also require the publishing account to be in good standing and at least 2 days old, and to pass an age check (facial age estimation or government ID) to release to ages 16+. Releasing to all ages / Roblox Kids & Select has additional requirements (2FA, a subscription or fee, a full questionnaire, and review). **These requirements apply to later updates and audience changes too** — not just the first publish. Follow the prompts Studio shows; Roblox keeps the experience limited to the audiences your account qualifies for.
+
+First-time releases are limited to **5 games per day**.
 
 **Early testers instead of a public release:** **File → Invite early testers** lets you invite up to 10 friends to preview without a full public release. This is often the quickest way to test multiplayer with a friend.
 
 ### Copy the game link
 
-The public link is:
+The public link uses the **start place's Place ID**:
 
 ```text
 https://www.roblox.com/games/<PlaceId>
 ```
 
-Use the **start place's** Place ID, not the Universe ID. Find it in the Creator Dashboard under the experience's **Places** tab; the URL looks like `.../experiences/<UniverseId>/places/<PlaceId>/configure`. Friends must be signed in and old enough for the experience's content rating.
+- **Universe ID** identifies the whole experience (all its places, settings, and audience).
+- **Place ID** identifies one place file inside it. The game link uses the start place's Place ID, not the Universe ID.
+
+Find both in the Creator Dashboard: open your experience → **Configurations → Places → start place**. The URL then looks like `.../experiences/<UniverseId>/places/<PlaceId>/configure`. Friends must be signed in and old enough for the experience's content rating.
 
 ## 4. Update a published game later
 
@@ -91,7 +100,9 @@ You do **not** need to create a new experience for each update.
 
 ## 5. Optional: publish from the command line (Open Cloud)
 
-> **Which API?** Roblox's current official guide (checked December 2026) documents the **Assets API**: `PATCH https://apis.roblox.com/assets/v1/assets/{placeId}` with multipart form data, then polling `GET /assets/v1/operations/{operationId}`. Our script uses the older **Place versions** endpoint because it returns the version number synchronously and is simpler for one file. That endpoint is still listed in the API reference (marked **Beta**), and it was reachable in December 2026 testing (it returned `401` for a deliberately invalid key). If it ever stops working, publish from Studio or switch to the Assets API.
+> **What Open Cloud can and cannot do:** the script only **uploads/saves a place version**. It does **not** release the experience, set the audience, or complete content ratings — do those in Studio first (or afterwards) exactly as in §3.
+
+> **Which API?** Roblox's current official guide (checked December 2026) documents the **Assets API**: `PATCH https://apis.roblox.com/assets/v1/assets/{placeId}` with multipart form data, then polling `GET /assets/v1/operations/{operationId}`. Our script uses the **Beta place-versions endpoint** because it returns the version number synchronously and is simpler for one file. That endpoint is still listed in the API reference and in the OpenAPI spec (checked December 2026). If it ever stops working, publish from Studio or switch to the Assets API.
 
 ### 5.1 Prerequisites
 
@@ -103,7 +114,7 @@ You do **not** need to create a new experience for each update.
 
 1. Sign in and open **Creator Dashboard → Credentials → API Keys**: <https://create.roblox.com/dashboard/credentials?activeTab=ApiKeysTab>.
 2. Click **Create API Key**, give it a name such as `SMASHKARTS_PLACE_PUBLISH`, and keep it enabled.
-3. Under **Access Permissions**, select the API system **`universe-places`**, select your SmashKarts experience, and enable the **`write`** operation.
+3. Under **Access Permissions**, choose **Select API System** → **`universe-places`**. Keep **Restrict by Experience** and pick your SmashKarts experience. Then under **Select Operations**, choose **`write`**.
    - The exact scope is **`universe-places:write`**. This is the scope declared by the official OpenAPI spec for `POST /universes/v1/{universeId}/places/{placeId}/versions`.
    - It is **not** `universe.place:write` (that scope belongs to the Place configuration `GET/PATCH /cloud/v2/universes/{universeId}/places/{placeId}` endpoints), and it is not `place:write`.
 4. **Security / IP restriction (optional):** if you enable **Restrict IP addresses**, add your current public IP in CIDR form (e.g. `203.0.113.42/32`). If your home IP changes, the key stops working — leave the restriction off for a home connection, or update it when needed.
@@ -118,7 +129,6 @@ From the repository root:
 $env:ROBLOX_API_KEY = "paste-your-key-here"   # current terminal only
 
 .\tools\publish_opencloud.ps1 `
-  -ApiKey $env:ROBLOX_API_KEY `
   -UniverseId 1234567890 `
   -PlaceId 9876543210 `
   -FilePath .\SmashKarts.rbxlx
@@ -126,9 +136,10 @@ $env:ROBLOX_API_KEY = "paste-your-key-here"   # current terminal only
 Remove-Item Env:ROBLOX_API_KEY                  # optional cleanup
 ```
 
+- `-ApiKey` is optional and defaults to `$env:ROBLOX_API_KEY`; if neither is set, the script stops with a clear message. Reading it from the environment keeps the key out of your command history.
 - `-FilePath` defaults to `SmashKarts.rbxlx`.
 - `-VersionType Published` (default) saves **and** publishes. `-VersionType Saved` saves a new version **without** publishing it.
-- On success the script prints the new version number, e.g. `Success: place 9876543210 was published as version 7.`
+- On success the script prints the new version number, e.g. `Success: place 9876543210 was published as version 7.` With `-VersionType Saved` it says the place `was saved (not published) as version 7`.
 
 The request is:
 
@@ -139,7 +150,7 @@ Content-Type: application/octet-stream
 <body: raw bytes of the .rbxl/.rbxlx file>
 ```
 
-The legacy endpoint documents a **10 MB** body limit (Studio allows places up to 100 MB). A small arena place is normally far below that; if this file grows past 10 MB, publish from Studio.
+The Beta place-versions endpoint documents a **10,485,760-byte (10 MiB)** body limit (Studio allows places up to 100 MB). A small arena place is normally far below that; if this file grows past 10 MiB, publish from Studio instead. `413` is **not** among the documented responses, so a large-file rejection by that status is a possible/undocumented failure.
 
 ## 6. Troubleshooting
 
@@ -150,8 +161,8 @@ The legacy endpoint documents a **10 MB** body limit (Studio allows places up to
 | `404 Not Found` | Wrong `UniverseId`/`PlaceId`, or the experience does not exist yet. Publish once in Studio and copy both IDs from the Dashboard URL. |
 | `409 Conflict` | The place is not part of that universe, or Roblox rejected the publish (e.g. a public publish limit). Verify the IDs; otherwise publish from Studio. |
 | `400 Bad Request` | Body is not a valid place file, or the file is corrupt. Re-export from Studio. |
-| `413 Payload Too Large` | The legacy endpoint's 10 MB limit. Use Studio (100 MB) or the Assets API. |
-| "file must be .rbxl or .rbxlx" | `.rbxm` is a **model**, not a place. Open the place in Studio and use **File → Save to File As** with `.rbxlx`. |
+| `413 Payload Too Large` | Possible/undocumented for this endpoint: the Beta place-versions endpoint documents a 10 MiB (10,485,760-byte) limit but not this status. Use Studio (100 MB) or the Assets API. |
+| "file must be .rbxl or .rbxlx" | `.rbxm` is a **model**, not a place. Open the place in Studio and use **File → Save to File** (or **Download a Copy**) with `.rbxlx`. |
 | Script will not run | Use PowerShell 5.1+; if execution policy blocks it: `powershell -ExecutionPolicy Bypass -File .\tools\publish_opencloud.ps1 ...`. |
 | TLS/connection error on old PowerShell | Update to PowerShell 7, or use Studio. The script enables TLS 1.2 on Windows PowerShell 5.1, but very old systems can still fail. |
 | Published but friends cannot join | The experience is still private/unreleased. Check **Publish settings → Manage Audience**, the content rating, and your account's release eligibility. |
@@ -165,7 +176,7 @@ The legacy endpoint documents a **10 MB** body limit (Studio allows places up to
 - Release updates / restart servers: <https://create.roblox.com/docs/projects/update-games>
 - Current place-publishing usage guide (Assets API): <https://create.roblox.com/docs/cloud/guides/usage-place-publishing>
 - Open Cloud API keys: <https://create.roblox.com/docs/cloud/auth/api-keys>
-- Place publishing API reference (legacy versions endpoint): <https://create.roblox.com/docs/cloud/reference/Place>
-- OpenAPI spec showing `versionType`, the `10 MB` limit, and scope `universe-places:write`: <https://raw.githubusercontent.com/Roblox/creator-docs/main/content/en-us/reference/cloud/universes-api/v1.json>
+- Place publishing API reference (Beta place-versions endpoint): <https://create.roblox.com/docs/cloud/reference/features/places>
+- OpenAPI spec showing `versionType`, the `10,485,760`-byte (10 MiB) limit, and scope `universe-places:write`: <https://raw.githubusercontent.com/Roblox/creator-docs/main/content/en-us/reference/cloud/universes-api/v1.json>
 
 **Documentation discrepancies to be aware of:** Roblox's current usage guide describes the Assets API and names `universe:publish` for publishing (and `universe-places:write` for save-only), while the Assets API reference lists `asset:write`. The exact dashboard wording may therefore differ from this guide. The scope verified for the endpoint actually used by `tools/publish_opencloud.ps1` is `universe-places:write`.
