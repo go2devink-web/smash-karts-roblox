@@ -48,6 +48,8 @@ docs/GAMEPASSES.md                   <- create, price and wire up the three game
 docs/QUICKSTART.md                   <- one-page "play it now" guide
 docs/screenshots/gameplay.png        <- in-arena screenshot
 docs/screenshots/lobby.png           <- lobby screenshot
+docs/thumbnails/smash-karts-thumbnail-1920x1080.png  <- ready-to-upload thumbnail
+docs/thumbnails/smash-karts-icon-512.png             <- ready-to-upload icon
 docs/PUBLISHING.md                   <- step-by-step local play + publishing guide
 ```
 
